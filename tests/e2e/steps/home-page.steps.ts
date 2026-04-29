@@ -15,18 +15,12 @@ Then(
   },
 )
 
-Then('I should see the {string} heading', async ({ page }, heading: string) => {
-  await expect(page.getByText(heading, { exact: true })).toBeVisible()
+Then('I should see the todo input field', async ({ page }) => {
+  await expect(page.locator('#todo-input')).toBeVisible()
+  await expect(page.locator('#todo-input')).toHaveAttribute('placeholder', 'What needs to be done?')
 })
 
-Then('I should see instructions to get started', async ({ page }) => {
-  await expect(page.getByText('Your app starts here')).toBeVisible()
-  await expect(page.getByText('src/pages/HomePage.tsx')).toBeVisible()
+Then('I should see the add button', async ({ page }) => {
+  const addButton = page.getByRole('button', { name: 'Add' })
+  await expect(addButton).toBeVisible()
 })
-
-Then(
-  'the page title should contain {string}',
-  async ({ page }, title: string) => {
-    await expect(page).toHaveTitle(new RegExp(title))
-  },
-)

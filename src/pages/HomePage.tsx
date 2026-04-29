@@ -1,18 +1,14 @@
-import { Page, Navbar, Block, BlockTitle } from 'konsta/react'
+import { Page, Navbar, Block } from 'konsta/react'
+import { TodoForm } from '../components/TodoForm'
+import { TodoList } from '../components/TodoList'
 
 export function HomePage() {
   return (
     <Page>
-      <Navbar title="PWA Template" />
-      <BlockTitle>Welcome</BlockTitle>
-      <Block strong inset>
-        <p>
-          Your app starts here. Edit{' '}
-          <code className="rounded bg-gray-100 px-1 py-0.5 text-sm dark:bg-gray-800">
-            src/pages/HomePage.tsx
-          </code>{' '}
-          to get started.
-        </p>
+      <Navbar title="Todo App" />
+      <Block strong inset className="p-4">
+        <TodoForm />
+        <TodoList />
       </Block>
     </Page>
   )

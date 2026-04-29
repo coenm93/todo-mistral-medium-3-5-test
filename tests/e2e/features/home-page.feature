@@ -1,15 +1,14 @@
 Feature: Home Page
 
   As a new user
-  I want to see the welcome page
-  So that I know the app loaded correctly
+  I want to see the todo app
+  So that I can manage my tasks
 
-  Scenario: Displays the welcome message
+  Scenario: Displays the todo app title
     Given I am on the home page
-    Then I should see the navbar with title "PWA Template"
-    And I should see the "Welcome" heading
-    And I should see instructions to get started
+    Then I should see the navbar with title "Todo App"
 
-  Scenario: Page has the correct title
+  Scenario: Displays the todo form
     Given I am on the home page
-    Then the page title should contain "PWA Template"
+    Then I should see the todo input field
+    And I should see the add button
