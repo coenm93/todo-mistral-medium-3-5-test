@@ -107,3 +107,119 @@ Then('I should see the character counter', async ({ page }) => {
   const counter = page.getByText(/\d+\/200/)
   await expect(counter).toBeVisible()
 })
+
+// Remove Todo Steps
+
+When('I have a todo {string} in my task list', async ({ page }, text: string) => {
+  const input = page.locator('#todo-input')
+  await input.fill(text)
+  await page.getByRole('button', { name: 'Add' }).click()
+})
+
+When('I have a completed todo {string} in my task list', async ({ page }, text: string) => {
+  const input = page.locator('#todo-input')
+  await input.fill(text)
+  await page.getByRole('button', { name: 'Add' }).click()
+  // Get the todo item and find its checkbox
+  const todoItem = page.getByText(text).locator('..')
+  await todoItem.getByRole('checkbox').check()
+})
+
+When('I have todos in my list', async ({ page }) => {
+  const input = page.locator('#todo-input')
+  await input.fill('Todo 1')
+  await page.getByRole('button', { name: 'Add' }).click()
+  await input.fill('Todo 2')
+  await page.getByRole('button', { name: 'Add' }).click()
+})
+
+When('I click the delete button for {string} and confirm the browser dialog', async ({ page }, text: string) => {
+  // Mock the confirmation dialog to return true
+  await page.on('dialog', async (dialog) => {
+    await dialog.accept()
+  })
+  const todoItem = page.getByText(text).locator('..')
+  const deleteButton = todoItem.getByRole('button', { name: /Delete/i })
+  await deleteButton.click()
+})
+
+When('I click the delete button for {string} and cancel the browser confirmation dialog', async ({ page }, text: string) => {
+  // Mock the confirmation dialog to return false
+  await page.on('dialog', async (dialog) => {
+    await dialog.dismiss()
+  })
+  const todoItem = page.getByText(text).locator('..')
+  const deleteButton = todoItem.getByRole('button', { name: /Delete/i })
+  await deleteButton.click()
+})
+
+When('I attempt to delete a todo with a non-existent ID', async ({ page }) => {
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('todo:remove', { detail: { id: 'non-existent-id' } }))
+  })
+})
+
+Then('the todo {string} should be removed from the list', async ({ page }, text: string) => {
+  await expect(page.getByText(text, { exact: false })).not.toBeVisible()
+})
+
+Then('the todo {string} should remain in the list', async ({ page }, text: string) => {
+  await expect(page.getByText(text, { exact: false })).toBeVisible()
+})
+
+Then('the todo should be removed from localStorage under key {string}', async ({ page }, key: string) => {
+  const todos = await page.evaluate((k) => {
+    return JSON.parse(localStorage.getItem(k) || '[]')
+  }, key)
+  expect(todos).toHaveLength(0)
+})
+
+Then('no changes should be made to localStorage', async ({ page }) => {
+  const todos = await page.evaluate(() => {
+    return JSON.parse(localStorage.getItem('todos-v1') || '[]')
+  })
+  expect(todos).toHaveLength(1)
+})
+
+Then('a custom event {string} should be dispatched with the todo id', async ({ page }, eventName: string) => {
+  const eventPromise = page.evaluate((name) => {
+    return new Promise((resolve) => {
+      const handler = (e: CustomEvent) => {
+        if (e.type === name) {
+          window.removeEventListener(name, handler as EventListener)
+          resolve(e.detail)
+        }
+      }
+      window.addEventListener(name, handler as EventListener)
+      // Trigger the check after a short delay to catch the event
+      setTimeout(() => resolve(null), 100)
+    })
+  }, eventName)
+  const eventDetail = await eventPromise
+  expect(eventDetail).not.toBeNull()
+  expect(eventDetail).toHaveProperty('id')
+})
+
+Then('no error should be thrown', async ({ page }) => {
+  const error = await page.evaluate(() => {
+    try {
+      window.dispatchEvent(new CustomEvent('todo:remove', { detail: { id: 'non-existent-id' } }))
+      return null
+    } catch (e) {
+      return (e as Error).message
+    }
+  })
+  expect(error).toBeNull()
+})
+
+Then('the existing todos should remain unchanged', async ({ page }) => {
+  const todos = await page.evaluate(() => {
+    return JSON.parse(localStorage.getItem('todos-v1') || '[]')
+  })
+  expect(todos).toHaveLength(2)
+})
+
+Then('focus should return to the todo input field', async ({ page }) => {
+  const input = page.locator('#todo-input')
+  await expect(input).toBeFocused()
+})
